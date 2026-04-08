@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Imposter Are You? — Dr. Susan E. Murray</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #1B2E5E;
+    --teal:   #0F7B6C;
+    --gold:   #C49A2A;
+    --purple: #7B5EA7;
+    --amber:  #996600;
+    --brown:  #5C4033;
+    --white:  #FFFFFF;
+    --off:    #F8F8F6;
+    --border: #E0E0DC;
+    --text:   #222222;
+    --muted:  #666666;
+    --light:  #999999;
+    --red:    #8B2020;
+    --green:  #2A6B3C;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans:  'Helvetica Neue', Arial, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--off);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gold-bar  { height: 4px; background: var(--gold); }
+  .teal-bar  { height: 3px; background: var(--teal); }
+
+  header {
+    background: var(--navy);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .logo-text { font-family: var(--serif); font-size: 22px; font-weight: bold; color: var(--white); letter-spacing: 1px; }
+  .logo-dot  { font-size: 14px; color: var(--teal); }
+  header .sub { color: rgba(255,255,255,.5); font-size: 13px; }
+  header .right { margin-left: auto; font-size: 12px; color: rgba(255,255,255,.55); font-style: italic; }
+
+  main {
+    flex: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    width: 100%;
+  }
+
+  /* ── INTRO ── */
+  .hero-label { font-size: 11px; font-weight: bold; letter-spacing: .1em; color: var(--teal); text-transform: uppercase; margin-bottom: .5rem; }
+  #intro-screen h1 { font-family: var(--serif); font-size: 28px; font-weight: bold; color: var(--navy); line-height: 1.3; margin-bottom: .75rem; }
+  .subtitle { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .type-preview {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+  .type-chip {
+    border-radius: 8px;
+    padding: .6rem .5rem;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .info-item { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+  .info-num  { font-size: 24px; font-weight: bold; color: var(--navy); font-family: var(--serif); }
+  .info-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .start-btn {
+    display: block; width: 100%; padding: 16px;
+    background: var(--navy); color: var(--white);
+    border: none; border-radius: 10px;
+    font-size: 16px; font-weight: bold; cursor: pointer;
+    letter-spacing: .02em; transition: background .15s;
+  }
+  .start-btn:hover { background: #162448; }
+
+  /* ── QUIZ ── */
+  #quiz-screen { display: none; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill  { height: 100%; background: var(--teal); border-radius: 3px; transition: width .3s ease; width: 0%; }
+
+  .q-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .q-tag  { font-size: 10px; font-weight: bold; letter-spacing: .1em; color: var(--light); text-transform: uppercase; margin-bottom: .5rem; }
+  .q-text { font-family: var(--serif); font-size: 17px; color: var(--navy); line-height: 1.5; margin-bottom: 1.25rem; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px; border: 1.5px solid var(--border);
+    border-radius: 8px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+    background: var(--white);
+  }
+  .opt:hover { border-color: #aaa; background: var(--off); }
+  .opt.selected { border-color: var(--teal); background: rgba(15,123,108,.06); }
+  .opt-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .15s, background .15s;
+  }
+  .opt.selected .opt-radio { border-color: var(--teal); background: var(--teal); }
+  .opt.selected .opt-radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--white); display: block; }
+  .opt-body { flex: 1; }
+  .opt-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+  .opt-sub  { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .nav-btn {
+    padding: 10px 22px; border-radius: 8px;
+    font-size: 14px; font-weight: bold; cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--white);
+    color: var(--text); transition: background .15s;
+  }
+  .nav-btn:hover { background: var(--off); }
+  .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .nav-btn.primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .nav-btn.primary:hover { background: #162448; }
+  .q-counter { font-size: 13px; color: var(--muted); }
+
+  /* ── RESULTS ── */
+  #result-screen { display: none; }
+
+  .result-intro { text-align: center; margin-bottom: 2rem; }
+  .result-intro h2 { font-family: var(--serif); font-size: 26px; color: var(--navy); margin-bottom: .5rem; }
+  .result-intro p  { font-size: 14px; color: var(--muted); }
+
+  .score-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .score-chip { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: .75rem 1rem; }
+  .score-chip-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .score-chip-val   { font-size: 22px; font-weight: bold; }
+
+  .type-result { background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .type-result.primary-type { border-width: 2.5px; }
+  .primary-tag { display: inline-block; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; background: var(--navy); color: var(--white); margin-bottom: 10px; letter-spacing: .04em; }
+
+  .tr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+  .tr-name { font-size: 17px; font-weight: bold; color: var(--navy); font-family: var(--serif); }
+  .tr-badge { font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+
+  .bar-track { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 12px; }
+  .bar-fill  { height: 6px; border-radius: 3px; }
+
+  .ant-quote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    border-left: 3px solid;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    background: rgba(0,0,0,.02);
+    border-radius: 0 6px 6px 0;
+    line-height: 1.6;
+  }
+
+  .tr-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+
+  .ant-patterns { margin-bottom: 10px; }
+  .ant-patterns-label { font-size: 11px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; color: var(--red); }
+  .ant-pattern-item { font-size: 13px; color: var(--text); line-height: 1.5; margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .ant-pattern-item::before { content: "•"; position: absolute; left: 0; color: var(--red); font-weight: bold; }
+
+  .reframe {
+    font-size: 13px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border-left: 3px solid var(--green);
+    background: rgba(42,107,60,.05);
+    line-height: 1.6;
+  }
+  .reframe strong { font-weight: bold; color: var(--green); }
+
+  .cta-block {
+    margin-top: 2rem; padding: 1.5rem;
+    background: var(--navy); border-radius: 12px; text-align: center;
+  }
+  .cta-block h3 { color: var(--white); font-family: var(--serif); font-size: 18px; margin-bottom: .5rem; }
+  .cta-block p  { color: rgba(255,255,255,.7); font-size: 13px; margin-bottom: 1rem; line-height: 1.6; }
+  .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .cta-btn {
+    padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: bold;
+    cursor: pointer; border: 1.5px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.1); color: var(--white);
+    text-decoration: none; transition: background .15s;
+  }
+  .cta-btn:hover { background: rgba(255,255,255,.2); }
+  .cta-btn.gold  { background: var(--gold); border-color: var(--gold); }
+  .cta-btn.gold:hover { background: #b08a1e; }
+
+  .retake-btn {
+    display: block; margin: 1.25rem auto 0;
+    padding: 10px 24px; border-radius: 8px;
+    font-size: 13px; font-weight: bold; cursor: pointer;
+    border: 1.5px solid var(--border); background: var(--white); color: var(--muted);
+    transition: background .15s;
+  }
+  .retake-btn:hover { background: var(--off); }
+
+  footer {
+    background: var(--navy); padding: 1.25rem 1.5rem;
+    text-align: center; font-size: 12px; color: rgba(255,255,255,.5);
+  }
+  footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+  footer a:hover { color: var(--white); }
+  .boldsteps { color: var(--gold); font-style: italic; }
+
+  @media (max-width: 520px) {
+    .type-preview { grid-template-columns: repeat(3, 1fr); }
+    .score-summary { grid-template-columns: repeat(2, 1fr); }
+    header .right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="gold-bar"></div>
+<header>
+  <span class="logo-text">S<span class="logo-dot">•</span>M</span>
+  <span class="sub">Dr. Susan E. Murray</span>
+  <span class="right">Leadership Coach · Coach's Corner</span>
+</header>
+<div class="teal-bar"></div>
+
+<main>
+
+  <!-- ── INTRO ── -->
+  <div id="intro-screen">
+    <div class="hero-label">Imposter Syndrome Self-Assessment</div>
+    <h1>Which imposter are you?</h1>
+    <p class="subtitle">Most of us experience imposter syndrome — but not all in the same way. This quick assessment identifies your dominant imposter type so you can name it, understand it, and start to reframe it.</p>
+
+    <div class="type-preview">
+      <div class="type-chip" style="background:rgba(15,123,108,.1);color:#0F7B6C;">The Perfectionist</div>
+      <div class="type-chip" style="background:rgba(27,46,94,.1);color:#1B2E5E;">The Superhero</div>
+      <div class="type-chip" style="background:rgba(123,94,167,.1);color:#7B5EA7;">The Expert</div>
+      <div class="type-chip" style="background:rgba(153,102,0,.1);color:#996600;">The Natural Genius</div>
+      <div class="type-chip" style="background:rgba(92,64,51,.1);color:#5C4033;">The Soloist</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item"><div class="info-num">15</div><div class="info-label">Questions</div></div>
+      <div class="info-item"><div class="info-num">5</div><div class="info-label">Minutes</div></div>
+      <div class="info-item"><div class="info-num">5</div><div class="info-label">Types</div></div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Discover your type →</button>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div id="quiz-screen">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="prog-label">Question 1 of 15</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="q-area"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="btn-back" onclick="goBack()" disabled>← Back</button>
+      <span class="q-counter" id="q-counter">1 / 15</span>
+      <button class="nav-btn primary" id="btn-next" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div id="result-screen"></div>
+
+</main>
+
+<footer>
+  <p>Dr. Susan E. Murray · Leadership Coach · <span class="boldsteps">#boldsteps</span> · <a href="https://susan-e-murray.com" target="_blank">susan-e-murray.com</a></p>
+  <p style="margin-top:6px;">© 2025 Clearpath Leadership. Based on the five imposter syndrome types identified by Dr. Valerie Young.</p>
+</footer>
+
+<script>
+const TYPES = [
+  { id:"perfectionist", name:"The Perfectionist",   color:"#0F7B6C", light:"rgba(15,123,108,.08)"  },
+  { id:"superhero",     name:"The Superhero",        color:"#1B2E5E", light:"rgba(27,46,94,.08)"    },
+  { id:"expert",        name:"The Expert",           color:"#7B5EA7", light:"rgba(123,94,167,.08)"  },
+  { id:"genius",        name:"The Natural Genius",   color:"#996600", light:"rgba(153,102,0,.08)"   },
+  { id:"soloist",       name:"The Soloist",          color:"#5C4033", light:"rgba(92,64,51,.08)"    },
+];
+
+const ANTS = {
+  perfectionist: "It's not ready yet. One more revision and then it'll be good enough.",
+  superhero:     "I have to work harder than everyone else to prove I truly belong here.",
+  expert:        "I still don't know enough. I need more credentials before I can call myself an expert.",
+  genius:        "If I have to try this hard, maybe I'm not as smart as people think I am.",
+  soloist:       "Asking for help means I'm not capable of doing this alone.",
+};
+
+const DESCS = {
+  perfectionist: "You hold yourself to exceptionally high standards — so high that nothing ever quite feels good enough. You focus on what went wrong rather than what went right, and delay shipping or sharing work until it's perfect. The fear of failure or criticism keeps you stuck in endless revision.",
+  superhero:     "You feel you must prove yourself by outworking everyone else. If you need help, take a break, or show any limitation, you fear it proves you don't truly belong. You equate exhaustion with evidence of worthiness — and run yourself into the ground trying to demonstrate you deserve your seat at the table.",
+  expert:        "You believe real experts should already know everything, and you're terrified of being 'found out' as someone who doesn't. No matter how much you know, it never feels like enough. You accumulate qualifications and credentials, but the doubt doesn't go away — because it was never really about knowledge.",
+  genius:        "You judge yourself not just on results, but on how quickly and easily you achieve them. If something takes effort, struggle, or multiple attempts, you interpret that as evidence of inadequacy. When things don't come naturally, you feel exposed — certain that others would have figured it out faster.",
+  soloist:       "You believe that needing others means you're not truly capable. Asking for help feels like an admission of failure, so you push through alone — even when collaboration would produce far better results. Your worth feels tied to doing it independently, and relying on anyone else threatens that identity.",
+};
+
+const PATTERNS = {
+  perfectionist: ["Catastrophising — 'If this isn't perfect, everything will fall apart.'", "All-or-nothing — 'If it's not excellent, it's a failure.'", "Mind-reading — 'Everyone will notice this flaw and judge me.'"],
+  superhero:     ["Should statements — 'I should be able to handle all of this on my own.'", "Overgeneralising — 'If I need help, it means I'm not cut out for this role.'", "Discounting positives — 'Anyone could do what I'm doing — it's nothing special.'"],
+  expert:        ["Filtering — 'I notice every gap in my knowledge and ignore what I already know.'", "Fortune-telling — 'Someone will ask me something I don't know and expose me.'", "Labelling — 'I'm a fraud — real experts don't have to look things up.'"],
+  genius:        ["Emotional reasoning — 'This feels hard, therefore I must not be capable.'", "Comparison — 'Everyone else seems to get this faster than I do.'", "Jumping to conclusions — 'Struggling means I'm not the right person for this job.'"],
+  soloist:       ["Personalising — 'If I can't figure this out myself, it reflects on my worth.'", "Black-and-white — 'You either do it independently or you're not truly competent.'", "Mind-reading — 'If I ask for support, people will think less of me.'"],
+};
+
+const REFRAMES = {
+  perfectionist: "Done and imperfect creates more impact than perfect and undelivered. Your standards are a gift — not a gatekeeper. Ship it.",
+  superhero:     "You don't earn belonging through exhaustion. You already bring what the room needs. Rest is not weakness — it's strategy.",
+  expert:        "Expertise is built by doing, not just studying. You know more than enough to lead. The next certification won't silence the doubt — action will.",
+  genius:        "Effort is not evidence of inadequacy — it's evidence you're building something real. Struggle is where growth lives.",
+  soloist:       "The strongest leaders build with others. Asking for help is a bold step — not a confession. Collaboration is not a crutch; it's a multiplier.",
+};
+
+const QUESTIONS = [
+  { q:"You finish a presentation that went well. Your first thought is...",
+    opts:[
+      { text:"'I could have explained that third slide better'", d:"perfectionist" },
+      { text:"'I hope I looked like I knew what I was doing'", d:"superhero" },
+      { text:"'They'll realise I don't know as much as they think'", d:"expert" },
+      { text:"'That felt too easy — it probably wasn't impressive enough'", d:"genius" },
+      { text:"'I should have prepared the whole thing myself instead of using the team's input'", d:"soloist" },
+  ]},
+  { q:"A colleague asks if you'd like support on a project. You feel...",
+    opts:[
+      { text:"Grateful, but you'll probably redo their work anyway to make sure it's right", d:"perfectionist" },
+      { text:"Embarrassed — you should be able to handle it on your own", d:"superhero" },
+      { text:"Relieved, but worried they'll see the gaps in your knowledge", d:"expert" },
+      { text:"Unsure — if you need help, maybe you're not right for this project", d:"genius" },
+      { text:"Uncomfortable — accepting help feels like admitting failure", d:"soloist" },
+  ]},
+  { q:"You're offered a promotion or new opportunity. Your gut reaction is...",
+    opts:[
+      { text:"Anxiety — you'll need to be perfect to prove you deserve it", d:"perfectionist" },
+      { text:"Pressure — you'll have to work twice as hard to earn your place", d:"superhero" },
+      { text:"Fear — you don't have enough experience or knowledge yet", d:"expert" },
+      { text:"Doubt — what if you struggle and everyone sees you can't just do it naturally?", d:"genius" },
+      { text:"Reluctance — you'd rather not be indebted to others or dependent on a team", d:"soloist" },
+  ]},
+  { q:"You make a mistake at work. Your inner voice says...",
+    opts:[
+      { text:"'I should have checked it again. That was completely avoidable.'", d:"perfectionist" },
+      { text:"'A real professional wouldn't have made that mistake. I need to be better.'", d:"superhero" },
+      { text:"'This proves I'm not as competent as people think I am.'", d:"expert" },
+      { text:"'I got there eventually, but it took too long. Others would have seen it faster.'", d:"genius" },
+      { text:"'I should have done this myself instead of relying on anyone else.'", d:"soloist" },
+  ]},
+  { q:"Someone gives you a genuine compliment. You tend to think...",
+    opts:[
+      { text:"'They haven't seen the parts I'm still not happy with'", d:"perfectionist" },
+      { text:"'I was just putting in extra effort — anyone could do that'", d:"superhero" },
+      { text:"'Wait until they find out what I don't know'", d:"expert" },
+      { text:"'It really wasn't that difficult — they're being too kind'", d:"genius" },
+      { text:"'I didn't really do it alone — they'd feel differently if they knew'", d:"soloist" },
+  ]},
+  { q:"When you're preparing for something important, you usually...",
+    opts:[
+      { text:"Over-prepare and still feel it isn't quite enough", d:"perfectionist" },
+      { text:"Work longer and harder than anyone else around you", d:"superhero" },
+      { text:"Research extensively because there might be a question you can't answer", d:"expert" },
+      { text:"Feel unsettled if it doesn't come naturally and quickly", d:"genius" },
+      { text:"Prefer to do all the preparation yourself rather than delegate", d:"soloist" },
+  ]},
+  { q:"You're in a meeting and someone raises a point you hadn't considered. You feel...",
+    opts:[
+      { text:"Frustrated with yourself for not anticipating it", d:"perfectionist" },
+      { text:"Like you need to stay even longer next time to be more prepared", d:"superhero" },
+      { text:"Exposed — a real expert would have thought of that", d:"expert" },
+      { text:"Shaken — if it didn't occur to you naturally, maybe you're out of your depth", d:"genius" },
+      { text:"Reluctant to admit it's a good point — you want to work it out yourself", d:"soloist" },
+  ]},
+  { q:"How do you typically respond to high praise from a leader or senior colleague?",
+    opts:[
+      { text:"Downplay it — you focus on what could still be improved", d:"perfectionist" },
+      { text:"Feel temporary relief, but go back to working harder to maintain it", d:"superhero" },
+      { text:"Wonder when they'll discover the gaps in your knowledge", d:"expert" },
+      { text:"Feel like it wasn't actually that impressive", d:"genius" },
+      { text:"Feel uncomfortable if a team contributed — you didn't do it alone", d:"soloist" },
+  ]},
+  { q:"When you start something new and find it challenging, you...",
+    opts:[
+      { text:"Spend extra time making sure every detail is right before moving on", d:"perfectionist" },
+      { text:"Push through by working harder and longer than others", d:"superhero" },
+      { text:"Research more — maybe if you learn enough it will get easier", d:"expert" },
+      { text:"Start to question whether you're really the right person for this", d:"genius" },
+      { text:"Refuse to ask for help even when it would make things significantly easier", d:"soloist" },
+  ]},
+  { q:"Imagine you're about to publish, present, or submit something important. You...",
+    opts:[
+      { text:"Go back for one more round of edits even when others say it's ready", d:"perfectionist" },
+      { text:"Worry it doesn't reflect the enormous effort you put in", d:"superhero" },
+      { text:"Add more detail to cover any possible knowledge gap someone might spot", d:"expert" },
+      { text:"Feel uneasy if it came together quickly — surely that means it isn't good enough", d:"genius" },
+      { text:"Wish you could have done every part of it yourself", d:"soloist" },
+  ]},
+  { q:"What does 'belonging' feel like most of the time for you?",
+    opts:[
+      { text:"Conditional — you belong as long as your work is excellent", d:"perfectionist" },
+      { text:"Earned — you have to keep working hard to deserve your place", d:"superhero" },
+      { text:"Fragile — one knowledge gap and the illusion could shatter", d:"expert" },
+      { text:"Precarious — if things ever get hard, people might see through you", d:"genius" },
+      { text:"Independent — you belong as long as you don't need anyone else", d:"soloist" },
+  ]},
+  { q:"You're asked to teach or present on your area of expertise. You feel...",
+    opts:[
+      { text:"The pressure to make the session absolutely flawless", d:"perfectionist" },
+      { text:"Like you need to prepare extensively to prove you're worth listening to", d:"superhero" },
+      { text:"Terrified someone will ask something you can't answer", d:"expert" },
+      { text:"Concerned that others have a more natural fluency in this than you do", d:"genius" },
+      { text:"Reluctant to share credit if others contributed to your knowledge", d:"soloist" },
+  ]},
+  { q:"How do you talk about your achievements with others?",
+    opts:[
+      { text:"Minimise them — you're always aware of what still isn't perfect", d:"perfectionist" },
+      { text:"Attribute them to effort and hard work, not natural ability", d:"superhero" },
+      { text:"Qualify them heavily — mention your gaps or what you don't know yet", d:"expert" },
+      { text:"Downplay them — it wasn't that hard or impressive really", d:"genius" },
+      { text:"Struggle to own them if others were involved at all", d:"soloist" },
+  ]},
+  { q:"When you imagine being 'found out,' what do you picture people discovering?",
+    opts:[
+      { text:"That your work was never as good as they thought", d:"perfectionist" },
+      { text:"That you were just working harder than everyone else and don't actually have natural talent", d:"superhero" },
+      { text:"That there are major gaps in your knowledge you've been hiding", d:"expert" },
+      { text:"That things don't actually come easily to you", d:"genius" },
+      { text:"That you needed more help than you let on", d:"soloist" },
+  ]},
+  { q:"What would feel like the greatest professional relief?",
+    opts:[
+      { text:"Finally feeling like something you produced was truly, completely good enough", d:"perfectionist" },
+      { text:"Being told your results matter more than the hours you put in", d:"superhero" },
+      { text:"Genuinely believing you already know enough to deserve your title", d:"expert" },
+      { text:"Knowing that struggle and effort are signs of growth, not inadequacy", d:"genius" },
+      { text:"Asking for help without it meaning anything about your capability", d:"soloist" },
+  ]},
+];
+
+const scores  = { perfectionist:0, superhero:0, expert:0, genius:0, soloist:0 };
+const answers = new Array(QUESTIONS.length).fill(null);
+let current   = 0;
+const TOTAL   = QUESTIONS.length;
+
+function startQuiz() {
+  document.getElementById("intro-screen").style.display = "none";
+  document.getElementById("quiz-screen").style.display  = "block";
+  renderQ();
+}
+
+function renderQ() {
+  const q   = QUESTIONS[current];
+  const sel = answers[current];
+  const pct = Math.round((current / TOTAL) * 100);
+
+  document.getElementById("prog-fill").style.width    = pct + "%";
+  document.getElementById("prog-label").textContent   = "Question " + (current+1) + " of " + TOTAL;
+  document.getElementById("prog-pct").textContent     = pct + "%";
+  document.getElementById("q-counter").textContent    = (current+1) + " / " + TOTAL;
+  document.getElementById("btn-back").disabled        = current === 0;
+  document.getElementById("btn-next").disabled        = sel === null;
+  document.getElementById("btn-next").textContent     = current === TOTAL-1 ? "See my results →" : "Next →";
+
+  document.getElementById("q-area").innerHTML = `
+    <div class="q-card">
+      <div class="q-tag">Question ${current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o,i) => `
+          <div class="opt${sel===i?' selected':''}" onclick="selectOpt(${i})">
+            <div class="opt-radio"></div>
+            <div class="opt-body">
+              <div class="opt-text">${o.text}</div>
+              ${o.sub ? `<div class="opt-sub">${o.sub}</div>` : ""}
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function selectOpt(i) {
+  const prev = answers[current];
+  if (prev !== null) scores[QUESTIONS[current].opts[prev].d]--;
+  answers[current] = i;
+  scores[QUESTIONS[current].opts[i].d]++;
+  renderQ();
+}
+
+function goNext() {
+  if (answers[current] === null) return;
+  if (current === TOTAL - 1) { showResults(); return; }
+  current++;
+  renderQ();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goBack() {
+  if (current > 0) { current--; renderQ(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+}
+
+function showResults() {
+  document.getElementById("quiz-screen").style.display   = "none";
+  document.getElementById("result-screen").style.display = "block";
+
+  const sorted  = [...TYPES].sort((a,b) => scores[b.id] - scores[a.id]);
+  const pct     = t => Math.round((scores[t.id] / TOTAL) * 100);
+  const primary = sorted[0];
+
+  document.getElementById("result-screen").innerHTML = `
+    <div class="result-intro">
+      <h2>Your imposter syndrome profile</h2>
+      <p>Based on your responses to ${TOTAL} questions</p>
+    </div>
+
+    <div class="score-summary">
+      ${sorted.slice(0,3).map(t => `
+        <div class="score-chip">
+          <div class="score-chip-label" style="color:${t.color}">${t.name.replace("The ","")}</div>
+          <div class="score-chip-val" style="color:${t.color}">${pct(t)}%</div>
+        </div>`).join("")}
+    </div>
+
+    ${sorted.map((t,i) => `
+      <div class="type-result${i===0?' primary-type':''}" style="${i===0?'border-color:'+t.color+';background:'+t.light:''}">
+        ${i===0?'<div class="primary-tag">Your dominant type</div>':""}
+        <div class="tr-top">
+          <div class="tr-name">${t.name}</div>
+          <span class="tr-badge" style="background:${t.light};color:${t.color}">${pct(t)}% match</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct(t)}%;background:${t.color}"></div></div>
+        <div class="ant-quote" style="border-color:${t.color}">"${ANTS[t.id]}"</div>
+        <div class="tr-desc">${DESCS[t.id]}</div>
+        ${i===0 ? `
+          <div class="ant-patterns">
+            <div class="ant-patterns-label">ANT patterns</div>
+            ${PATTERNS[t.id].map(p=>`<div class="ant-pattern-item">${p}</div>`).join("")}
+          </div>
+          <div class="reframe"><strong>The reframe:</strong> ${REFRAMES[t.id]}</div>
+        ` : ""}
+      </div>`).join("")}
+
+    <div class="cta-block">
+      <h3>Name it. Reframe it. Lead anyway.</h3>
+      <p>Understanding your imposter type is step one. Book a Strengths Spotlight session at Coach's Corner, or schedule a discovery call to go deeper with Dr. Susan E. Murray.</p>
+      <div class="cta-btns">
+        <a href="https://susan-e-murray.com" target="_blank" class="cta-btn gold">Book a discovery call</a>
+        <a href="https://susan-e-murray.com" target="_blank" class="cta-btn">Visit susan-e-murray.com</a>
+      </div>
+    </div>
+
+    <button class="retake-btn" onclick="retake()">← Retake the assessment</button>`;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function retake() {
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  answers.fill(null);
+  current = 0;
+  document.getElementById("result-screen").style.display  = "none";
+  document.getElementById("intro-screen").style.display   = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+
+</body>
+</html>
